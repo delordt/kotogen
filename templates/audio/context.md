@@ -19,6 +19,10 @@ system's player stays and still plays, and `audio.player=native` always keeps it
 back, the bar has a tick where each sentence of `Timecodes` starts (the key line's in
 green), and touching a tick acts like clicking its sentence.
 
+On a video, a last button opens the player in full screen, the bar under the picture; the
+same button or Escape closes it. Where the client refuses full screen, the player covers the
+card instead.
+
 The player is sticky: when you scroll, it stays at the top of the screen with a light
 shadow, so you can pause it while reading the transcript further down, on a phone too
 (AnkiDroid).

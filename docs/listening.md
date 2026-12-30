@@ -782,7 +782,9 @@ nothing. On a folder with no video, `--video` changes nothing.
 
 On the card, the video player takes at most **45% of the screen height**, and shrinks to a
 strip when it **sticks to the top** as you scroll: the sound goes on, the picture stays in
-view, and the transcript has room again.
+view, and the transcript has room again. The last button of the player opens the video in
+**full screen**, with the bar under it, on the front as on the back; the same button or
+Escape closes it.
 
 ### Anime, the most asked-for source and the least convenient
 

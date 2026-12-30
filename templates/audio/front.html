@@ -24,6 +24,12 @@
       <!-- Named by its hidden first word, so that the speed it wears is read
            with it. -->
       <button type="button" class="player-speed"><span class="visually-hidden">再生速度</span><span data-rate="1">1×</span><span data-rate="0.75" hidden>¾×</span><span data-rate="0.5" hidden>½×</span></button>
+      {{#Video}}
+      <button type="button" class="player-full" aria-label="全画面" aria-pressed="false">
+        <svg class="icon-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+        <svg class="icon-leave" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+      </button>
+      {{/Video}}
     </div>
     <!-- /kotogen:player -->
   </div>
@@ -354,6 +360,45 @@
     media.playbackRate = parseFloat(rates[next].getAttribute('data-rate'));
     speed.classList.toggle('is-slow', next !== 0);
   });
+
+  // Full screen takes the whole player, so that the bar stays under the
+  // picture. A client that refuses it gets the player laid over the card.
+  var full = bar.querySelector('.player-full');
+  function isFull() {
+    return document.fullscreenElement === box || box.classList.contains('css-fullscreen');
+  }
+  function markFull() {
+    var on = isFull();
+    box.classList.toggle('is-full-screen', on);
+    full.setAttribute('aria-pressed', on ? 'true' : 'false');
+    document[on ? 'addEventListener' : 'removeEventListener']('keydown', onEscape);
+  }
+  function cover(on) {
+    box.classList.toggle('css-fullscreen', on);
+    markFull();
+  }
+  function leaveFull() {
+    if (document.fullscreenElement === box) document.exitFullscreen();
+    cover(false);
+  }
+  // Listened to on the page only as long as full screen lasts: the page
+  // outlives the card, which may be turned before the player is put back.
+  function onEscape(e) {
+    if (e.key === 'Escape' || !document.contains(box)) leaveFull();
+  }
+  if (full) {
+    full.addEventListener('click', function () {
+      if (isFull()) {
+        leaveFull();
+      } else if (box.requestFullscreen) {
+        var asked = box.requestFullscreen();
+        if (asked && asked.catch) asked.catch(function () { cover(true); });
+      } else {
+        cover(true);
+      }
+    });
+    box.addEventListener('fullscreenchange', markFull);
+  }
 
   draw();
 })();

@@ -431,7 +431,7 @@ And what can be swapped, the first position being the default:
 |---|---|
 | `vocab.furigana=` | `yes`: the kanji alone on the front, the readings on the back. `no`: no readings on the back either. `kana`: no kanji on the card - the word, its example and its notes in kana, on both sides; the note keeps its kanji, and another position brings them back |
 | `vocab.example=` | `yes`: the example sentence and its translation. `untranslated`: the sentence alone. `no`: neither |
-| `audio.player=` | `drawn`: the card draws its own player - play, a bar with a tick where each sentence starts, the time and the speed (1×, ¾×, ½×). `native`: the system's player, with its speed in its own menu |
+| `audio.player=` | `drawn`: the card draws its own player - play, a bar with a tick where each sentence starts, the time, the speed (1×, ¾×, ½×) and, on a video, full screen. `native`: the system's player, with its speed in its own menu |
 | `audio.choices=` | `four`: the listening card shows its four choices. `two`: the right one and one decoy. `none`: you answer in your head. `alternate`: one card in two, by its rank |
 | `audio.transcript=` | `folded`: the transcript opens on click. `unfolded`: it is open |
 | `audio.translation=` | `on-click`: the 訳 button is there, off. `at-once`: on. `never`: no button, and the translation stays hidden |
@@ -658,11 +658,11 @@ level of text has a contrast ratio of at least 4.5 (the AA threshold) on the car
 background, and so does the reading over the word highlighted in an example. The card keeps
 that background in Anki desktop's night mode, which would otherwise paint its own.
 
-One surface stays dark in every palette: the mini-book in full screen, black like an image
-reader. The shared sheet keeps its dark colours in every palette for it, opened on the
-`.is-full-screen` class the card's script lays whichever way full screen was reached, so
-the colours are written once. Its question shows in white on a dark band, and its page
-controls sit on a dark band too.
+Full screen stays dark in every palette, black like an image reader: the mini-book, and the
+video of a listening card. The shared sheet keeps its dark colours in every palette for it,
+opened on the `.is-full-screen` class the card's script lays whichever way full screen was
+reached, so the colours are written once. The question of the mini-book shows in white on a
+dark band, and its page controls sit on a dark band too.
 
 For another palette, edit the colours in `templates/`, as for the rest of the templates.
 

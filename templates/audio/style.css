@@ -116,6 +116,7 @@ audio {
 
 .audio-player.is-drawn.has-video .player-bar {
     padding: 4px 6px 4px 4px;
+    gap: 6px; /* one button more: the room goes to the bar on a narrow phone */
 }
 
 .player-bar {
@@ -165,6 +166,10 @@ audio {
     height: 34px;
     cursor: pointer;
     touch-action: none;
+}
+
+.audio-player.has-video .player-track {
+    margin-left: 6px; /* half the knob, which sticks out of the bar at 0:00 */
 }
 
 .player-rail {
@@ -263,10 +268,69 @@ audio {
     background-color: rgba(var(--text), 0.1);
 }
 
+.card .player-full {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: rgb(var(--text));
+    cursor: pointer;
+}
+
+.player-full svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* The corners turn inwards in full screen, where the button takes you out. */
+.player-full .icon-leave,
+.audio-player.is-full-screen .player-full .icon-enter {
+    display: none;
+}
+
+.audio-player.is-full-screen .player-full .icon-leave {
+    display: block;
+}
+
 @media (hover: hover) and (pointer: fine) {
-    .player-speed:hover {
+    .player-speed:hover,
+    .card .player-full:hover {
         background-color: rgba(var(--text), 0.1);
     }
+}
+
+/* In full screen the player is black in every palette and takes the dark
+   colours (`templates/common.css` opens them on `.is-full-screen`): the picture
+   fills what the bar leaves, stuck to the top of the card or not. */
+.audio-player.has-video.is-full-screen {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 9999;
+    border: none;
+    border-radius: 0;
+    color: rgb(var(--text));
+    background-color: #000;
+}
+
+.audio-player.has-video.is-full-screen video {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    object-fit: contain;
 }
 /* /kotogen:player */
 

@@ -666,7 +666,7 @@ SAID_BY_THE_CARDS = {
     "参照",        # and its name, read aloud
     "«", "»", "‹", "›",   # the page jumps of the mini-book, and its page turns
     "最初のページ", "最後のページ", "前のページ", "次のページ",  # and their names, read aloud
-    "全画面",      # the full screen button, drawn and worn as a label
+    "全画面",      # the full screen button of the mini-book and of a video
     "頁",          # the page an image could not load on: the kanji of a page
     "▾", "▴",      # the arrows of a fold, written in the style sheet
     "※",           # the mark of a vocabulary note
@@ -1499,6 +1499,7 @@ def _looks(page, state: str | None) -> list[str]:
     ("grammar", "Grammar", {"grammar.translation": "on-click"}, None),
     ("grammar", "Grammar", {"grammar.translation": "on-click"}, {"Target": ""}),
     ("audio", "Listening", {}, None),
+    ("audio-video", "Listening", {}, None),
     ("reading", "Reading", {}, None),
     ("reading-book", "Reading", {}, None),
     ("reading-document", "Reading", {}, None),
@@ -1583,6 +1584,51 @@ def test_the_book_is_dark_in_full_screen_in_every_palette(root, chromium, palett
     assert not page.evaluate(f"{book}.classList.contains('is-full-screen')")
     assert page.evaluate(ink) == _rgb(_palette(root, "light")["text-soft"])
     page.close()
+
+
+@pytest.mark.parametrize("refused", [False, True])
+@pytest.mark.parametrize("side", [0, 1])
+def test_a_video_opens_in_full_screen_with_its_bar(root, chromium, side, refused):
+    """The picture and the bar fill the screen, dark on a light card, even when
+    the client refuses full screen or the player is stuck; the button and Escape
+    both put the card back."""
+    card_templates.set_one("all.palette", "light")
+    face = _faces(root, "audio-video", "Listening")[side]
+    page = _anki(chromium)
+    if refused:
+        page.evaluate("() => { Element.prototype.requestFullscreen ="
+                      " () => Promise.reject(new Error('no')); }")
+    assert _show(page, face) == []
+    page.evaluate("document.querySelector('.audio-player').classList.add('is-stuck')")
+    state = """() => {
+      const box = document.querySelector('.audio-player');
+      const rect = (e) => e.getBoundingClientRect();
+      const video = rect(box.querySelector('video')), bar = rect(box.querySelector('.player-bar'));
+      return {on: box.classList.contains('is-full-screen'),
+              pressed: box.querySelector('.player-full').getAttribute('aria-pressed'),
+              native: document.fullscreenElement === box,
+              fills: rect(box).width === innerWidth && rect(box).height === innerHeight,
+              meets: Math.abs(video.bottom - bar.top) < 1 && Math.abs(bar.bottom - innerHeight) < 1,
+              ground: getComputedStyle(box).backgroundColor,
+              ink: getComputedStyle(box.querySelector('.player-time')).color};
+    }"""
+    for leave in (lambda: page.click(".player-full"), lambda: page.keyboard.press("Escape")):
+        page.click(".player-full")
+        page.wait_for_timeout(200)
+        assert page.evaluate(state) == {
+            "on": True, "pressed": "true", "native": not refused, "fills": True, "meets": True,
+            "ground": "rgb(0, 0, 0)", "ink": _rgb(_palette(root, "dark")["text-soft"])}
+        leave()
+        page.wait_for_timeout(200)
+        after = page.evaluate(state)
+        assert (after["on"], after["pressed"], after["fills"]) == (False, "false", False)
+        assert after["ink"] == _rgb(_palette(root, "light")["text-soft"])
+    page.close()
+
+
+def test_a_sound_has_no_full_screen_button(root):
+    for face in _faces(root, "audio", "Listening"):
+        assert 'class="player-full"' not in face
 
 
 # The size of the pill of a reading card, and the first character of each line

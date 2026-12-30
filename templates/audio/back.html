@@ -137,6 +137,45 @@
     speed.classList.toggle('is-slow', next !== 0);
   });
 
+  // Full screen takes the whole player, so that the bar stays under the
+  // picture. A client that refuses it gets the player laid over the card.
+  var full = bar.querySelector('.player-full');
+  function isFull() {
+    return document.fullscreenElement === box || box.classList.contains('css-fullscreen');
+  }
+  function markFull() {
+    var on = isFull();
+    box.classList.toggle('is-full-screen', on);
+    full.setAttribute('aria-pressed', on ? 'true' : 'false');
+    document[on ? 'addEventListener' : 'removeEventListener']('keydown', onEscape);
+  }
+  function cover(on) {
+    box.classList.toggle('css-fullscreen', on);
+    markFull();
+  }
+  function leaveFull() {
+    if (document.fullscreenElement === box) document.exitFullscreen();
+    cover(false);
+  }
+  // Listened to on the page only as long as full screen lasts: the page
+  // outlives the card, which may be turned before the player is put back.
+  function onEscape(e) {
+    if (e.key === 'Escape' || !document.contains(box)) leaveFull();
+  }
+  if (full) {
+    full.addEventListener('click', function () {
+      if (isFull()) {
+        leaveFull();
+      } else if (box.requestFullscreen) {
+        var asked = box.requestFullscreen();
+        if (asked && asked.catch) asked.catch(function () { cover(true); });
+      } else {
+        cover(true);
+      }
+    });
+    box.addEventListener('fullscreenchange', markFull);
+  }
+
   draw();
 })();
 </script>

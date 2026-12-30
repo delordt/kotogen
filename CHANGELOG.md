@@ -18,6 +18,8 @@ such change is listed under its own **Note types** heading, with what
   (`3`, `ウ`, `アウエ`), and a figure cut out for another item goes on no card:
   the figure goes with the call that writes the cards, which takes a model
   that reads images.
+- The player of a listening card with a video has a full screen button, on both
+  faces. `kotogen deck install` lays the new templates.
 
 ### Changed
 
