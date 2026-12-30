@@ -142,9 +142,10 @@ def _pdfium_open() -> int:
     still open..." on stderr, after the menu. Its registry is read directly: the
     garbage collector would hide the leak.
     """
-    from pypdfium2.internal import ObjectTracker
+    # Looked up on its module: recent versions create it when the library loads.
+    from pypdfium2.internal import bases
 
-    return sum(len(refs) for refs in ObjectTracker.values())
+    return sum(len(refs) for refs in bases.ObjectTracker.values())
 
 
 def test_rendering_a_pdf_leaves_nothing_open(tmp_path):
